@@ -16,6 +16,11 @@ add_executable(curl_conan main.c)
 # 同一个消费写法，库来源不同（包管理器 vs 源码自编译），这正是本 demo 的对照意义。
 target_link_libraries(curl_conan PRIVATE CURL::libcurl)
 
+# cacert.pem 放在源码根目录（OpenSSL 后端验证证书需要它，见 main.c 的 CURLOPT_CAINFO）。
+# 用 target_compile_definitions 把它的【绝对路径】作为字符串宏 CA_BUNDLE_PATH 传给代码——
+# 源码里不写死任何路径，且无论 exe 在哪个工作目录运行都能定位到。
+target_compile_definitions(curl_conan PRIVATE CA_BUNDLE_PATH="${CMAKE_CURRENT_SOURCE_DIR}/cacert.pem")
+
 # MSVC 默认按系统 codepage（中文 Windows 是 GBK/936）解析源码 → UTF-8 中文注释触发 C4819 警告。
 # /utf-8 让 cl.exe 把源码与执行字符集都当 UTF-8，消除该警告。（控制台显示中文还需 chcp 65001。）
 if(MSVC)
