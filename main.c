@@ -33,17 +33,6 @@ int main(void)
         curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);   /* 跟随 3xx 跳转 */
         curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, write_cb);
 
-        /*
-         * Conan 拉的 libcurl 走 OpenSSL 后端，且没把 CA 路径烤进二进制。
-         * OpenSSL 不像 Schannel 那样自动吃 Windows 证书库——它必须有一个 cacert.pem，
-         * 并由我们显式指定路径，否则证书校验无信任根可用 → CURLE_PEER_CERTIFICATE。
-         * cacert.pem 已放在源码根目录，其绝对路径由 CMakeLists.txt 通过 target_compile_definitions
-         * 以字符串宏 CA_BUNDLE_PATH 传入——源码里不写死路径，且与运行时工作目录无关。
-         */
-        // curl_easy_setopt(curl, CURLOPT_CAINFO, "C:/Users/x/.conan2/p/b/libcuf28c7f4419f23/p/res/cacert.pem");
-        curl_easy_setopt(curl, CURLOPT_CAINFO, CA_BUNDLE_PATH);
-
-
         CURLcode res = curl_easy_perform(curl);
         if (res != CURLE_OK) {
             fprintf(stderr, "curl 请求失败: %s\n", curl_easy_strerror(res));
