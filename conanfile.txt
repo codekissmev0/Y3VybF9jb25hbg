@@ -1,0 +1,9 @@
+[requires]
+libcurl/8.20.0
+
+[generators]
+CMakeDeps
+CMakeToolchain
+
+[layout]
+cmake_layout
